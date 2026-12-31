@@ -1,0 +1,47 @@
+{
+ "cues": [
+  {
+   "t": 0,
+   "on": true,
+   "lv": 0,
+   "desp": false
+  },
+  {
+   "t": 12.833333333333334,
+   "on": true,
+   "lv": 0,
+   "desp": true
+  },
+  {
+   "t": 15.333333333333334,
+   "on": true,
+   "lv": 1,
+   "desp": true
+  },
+  {
+   "t": 16.733333333333334,
+   "on": true,
+   "lv": 2,
+   "desp": true
+  },
+  {
+   "t": 19.8,
+   "on": true,
+   "lv": 3,
+   "desp": true
+  },
+  {
+   "t": 23.166666666666668,
+   "on": false,
+   "lv": 3,
+   "desp": true
+  },
+  {
+   "t": 24.3,
+   "on": true,
+   "lv": 0,
+   "desp": false
+  }
+ ],
+ "len": 32.5
+}

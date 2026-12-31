@@ -9,3 +9,6 @@ tests/.*.log
 .tmp/
 *.log
 index-v*.html
+
+# 告知動画の BGM（npm run promo で毎回作り直す）
+tools/promo/bgm.wav
