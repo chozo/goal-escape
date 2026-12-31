@@ -53,7 +53,7 @@ function start() {
   if (!ready) return; Snd.init(); sfx('tap'); S = GE.create((rnd() * 4294967296) >>> 0); C = GE.camPlace(GE.camCreate(S)); resetFx(); fired = {}; T = 0; acc = 0; result = null; mood = 0; touchUp(); world.ad('intro'); conf.userData.a = 0;
   phase = 'intro'; show('title', false); show('result', false); sfx('whistle');
 }
-function beginPlay() { phase = 'play'; acc = 0; T = INTRO; world.ad('joy'); conf.userData.a = 1; cast.world.goal.userData.bulge(0, 0, 0); pops.push({ s: '逃げろ！！', mid: 1, y: 250, t: 0, life: 1.1, size: 46, col: '#ffe04a' }); events.push({ type: 'play' }); }
+function beginPlay() { phase = 'play'; acc = 0; T = INTRO; world.ad('joy'); conf.userData.a = 1; cast.world.goal.userData.bulge(0, 0, 0); events.push({ type: 'play' }); }
 function finish() {
   const t = GE.shown(S.t), nb = t > best; if (nb) { best = t; try { localStorage.setItem('goalEscapeBest', String(best)); } catch (_) { } }
   const by = S.by[0]; result = { time: t, card: GE.card(S.t), ban: GE.ban(S.t), by, count: S.by.length, newBest: nb, best }; phase = 'result';
@@ -133,7 +133,7 @@ function hud() {
     for (const c of S.ch) { const q = cast.info.get(c.id); if (q && q.flash > 0.25 && (c.st === 'run' || c.st === 'wake')) { const o = P2(c.x, c.y, 2.35); if (o.f) text('！', o.x, o.y - 6 - Math.max(0, q.flash - 0.9) * 60, 34, '#ff3b30', '#fff'); } else if (c.st === 'tele') { const o = P2(c.x, c.y, 2.3); if (o.f) text('！', o.x, o.y, 28, '#ffe04a', '#7d1010'); } }
     says.forEach(bubble); arrows();
   }
-  for (const q of pops) { const k = q.t / q.life, o = q.mid ? { x: W / 2, y: q.y, f: 1 } : q.hero ? P2(p.x, p.y, 0) : P2(q.x, q.y, 1.6); if (!o.f) continue; g.globalAlpha = Math.min(1, (1 - k) * 3); const z = q.size * (1 + Math.max(0, 0.12 - q.t) * 5); text(q.s, clamp(o.x, 76, W - 76), clamp(o.y + (q.hero ? 22 : 0) - k * 16, 225, q.hero ? H - 190 : H - 30), z, q.col, '#5e0d12'); g.globalAlpha = 1; }
+  for (const q of pops) { const k = q.t / q.life, o = q.hero ? P2(p.x, p.y, 0) : P2(q.x, q.y, 1.6); if (!o.f) continue; g.globalAlpha = Math.min(1, (1 - k) * 3); const z = q.size * (1 + Math.max(0, 0.12 - q.t) * 5); text(q.s, clamp(o.x, 76, W - 76), clamp(o.y + (q.hero ? 22 : 0) - k * 16, 225, q.hero ? H - 190 : H - 30), z, q.col, '#5e0d12'); g.globalAlpha = 1; }
   if (phase === 'intro') introText(); else if (phase === 'play' || phase === 'caught') { top(); gauge(); if (banner) drawBanner(); }
   if (phase === 'play') { if (!p.moved) { const a = clock * 1.3, k = Math.sin(a) * 0.9; ring(W / 2, 505, Math.sin(k) * 32, -Math.cos(k) * 32); text('ドラッグで走る', W / 2, 580, 24, '#fff', '#10131a'); } if (stick.on) ring(stick.x, stick.y, stick.kx, stick.ky); }
   if (phase === 'caught') text(S.shifted ? '確保！！' : 'つかまった！', W / 2, 190, 50 * (1 + Math.max(0, 0.2 - endT) * 6), '#fff', '#c2185b');
@@ -156,7 +156,7 @@ function drawBanner() {
   const s = b.k === 'shift' && d ? b.a2 : b.a, cx = x + PX.w + (W - 16 - PX.w) / 2, z = d ? 1 + Math.max(0, 0.95 - b.t) * 2 : 1; g.save(); g.beginPath(); g.rect(x + PX.w + 2, y + 2, W - 20 - PX.w, h - 4); g.clip(); text(s, cx, y + 40, (b.k === 'crowd' ? 34 : b.k === 'foe' ? 23 : 26) * z, b.k === 'yellow' ? '#ffd91f' : b.k === 'red' ? '#ff6a62' : '#fff', b.k === 'crowd' ? '#8a1010' : null); if (b.k !== 'shift' || d) { let q = 14; g.font = '900 14px ' + FONT; const mw = g.measureText(b.b).width; if (mw > 208) q *= 208 / mw; text(b.b, cx, y + 72, q, '#fff'); } g.restore();
 }
 function introText() {
-  if (T > IN && T < 3.9) { const k = 1 + Math.max(0, 0.2 - (T - IN)) * 1.5; g.save(); g.translate(W / 2, 150); g.rotate(-0.08); text('ゴーーール！！', 0, 0, 47 * k, '#ffe04a', '#a01010'); g.restore(); } if (T >= 5.1) text('…え、全員来る？', W / 2, 150, 30, '#fff', '#10131a'); g.globalAlpha = 0.65 + Math.sin(clock * 5) * 0.25; text('タップでスキップ', W / 2, H - 30, 15, '#fff', '#10131a'); g.globalAlpha = 1;
+  if (T > IN && T < 3.9) { const k = 1 + Math.max(0, 0.2 - (T - IN)) * 1.5; g.save(); g.translate(W / 2, 150); g.rotate(-0.08); text('ゴーーール！！', 0, 0, 47 * k, '#ffe04a', '#a01010'); g.restore(); } if (T >= 5.1) text('決めたぞー！', W / 2, 150, 30, '#fff', '#10131a'); g.globalAlpha = 0.65 + Math.sin(clock * 5) * 0.25; text('タップでスキップ', W / 2, H - 30, 15, '#fff', '#10131a'); g.globalAlpha = 1;
 }
 function bubble(s) { const o = P2(s.c.x, s.c.y, 2.2); if (!o.f) return; const y = o.y - 14; if (y < (banner ? 235 : 130) || y > H || o.x < 0 || o.x > W) return; g.font = '900 13px ' + FONT; const w = g.measureText(s.s).width + 16, x = clamp(o.x, w / 2 + 4, W - w / 2 - 4); g.globalAlpha = Math.min(1, s.t * 8, (1.5 - s.t) * 5); g.fillStyle = s.d ? '#c3161c' : '#fff'; g.beginPath(); if (s.d) for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283, k = i % 2 ? 1 : 1.18; g.lineTo(x + Math.cos(a) * (w / 2 + 3) * k, y + Math.sin(a) * 15 * k); } else { g.roundRect(x - w / 2, y - 12, w, 24, 11); g.moveTo(o.x - 5, y + 11); g.lineTo(o.x + 5, y + 11); g.lineTo(o.x, y + 18); } g.fill(); text(s.s, x, y + 0.5, 13, s.d ? '#fff' : '#a01548'); g.globalAlpha = 1; }
 function arrows() { // 画面に映っていない近い追手：主人公から見た向きに矢印
