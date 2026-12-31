@@ -1,0 +1,11 @@
+node_modules/
+dist/
+shots/
+tests/.*.log
+.DS_Store
+.env
+.env.*
+.wrangler/
+.tmp/
+*.log
+index-v*.html

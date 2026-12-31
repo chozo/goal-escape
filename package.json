@@ -1,0 +1,15 @@
+{
+  "name": "goal-escape",
+  "version": "3.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node tests/logic.test.js",
+    "balance": "node tests/balance.js",
+    "test:screen": "node tests/screen.test.js",
+    "serve": "node tools/serve.js"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "playwright": "1.65.1", "three": "0.187.0" }
+}
