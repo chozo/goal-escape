@@ -4,14 +4,14 @@
 副題「祝福おことわり！」。スコアは「何秒逃げ切れたか」そのもの。
 
 - 現在の状態：**v3.5（試作）**。単一ファイル `index.html`（662,597バイト）で動作。
-- 未公開・非公開リポジトリ。**公開や SNS 告知はオーナーの承認があるまで行わないこと。**
+- 公開URL：<https://game.chozo.net/goal-escape/>（2026-12-31、オーナーの依頼で公開）。リポジトリは非公開。**SNS 告知とゲーム一覧への掲載は、オーナーの承認があるまで行わないこと。**
 - 実機（iPhone Safari）での操作感・音・描画負荷は未検証（後述）。
 
 ## 引き継ぎメモ（最初に読むこと）
 
 - 開発は VM 上の Claude Code（Opus 5.6）で v1〜v3.5 まで制作した。ここから先は Mac mini の Claude Code が引き継ぐ。
-- 仕様の正は本 README と [DESIGN.md](DESIGN.md)。検証結果・難易度数値・未確認事項の詳細は [REPORT.md](REPORT.md)。
-- 変更履歴の指示書は `PROMPT.md` / `PROMPT_v2.md` … `PROMPT_v35.md` に残してある（各バージョンで何を変えたかの記録）。
+- 仕様の正は本 README と [docs/DESIGN.md](docs/DESIGN.md)。検証結果・難易度数値・未確認事項の詳細は [docs/REPORT.md](docs/REPORT.md)。
+- 変更履歴の指示書は `docs/PROMPT.md` / `docs/PROMPT_v2.md` … `docs/PROMPT_v35.md` に残してある（各バージョンで何を変えたかの記録）。
 - 旧バージョンの完成ファイル（`index-v1-2d.html` 〜 `index-v34.html`）は VM ローカルにのみ保管し、リポジトリには含めていない（`.gitignore` で除外）。
 - 制作ルール（オーナーの定め）：
   - 成果物は外部アセットなしの単一 HTML。リンクは `createElement('a')` で作る（JS 文字列に `<a href=` を書くとプレビューが壊れる）。
@@ -72,13 +72,18 @@
 
 ```bash
 npm ci
-npm run build        # src/ → index.html（単体で動く）
+npm run serve        # ビルドして手元で遊ぶ（http://localhost:8080/）。npm run dev も同じ
+npm run build        # src/ → index.html（単体で動く）と公開用の dist/goal-escape/。どちらも直接編集しない
 npm test             # ルールのテスト（ブラウザ不要）
 npm run test:screen  # 画面テスト（Playwright）。-- shift,cards のように分けて実行できる
 npm run balance      # 人間寄りボットでの難易度計測。-- 500 skilled のように指定できる
-npm run serve        # 手元で遊ぶ（http://localhost:8080/）
+npm run ogp          # OGP 画像 public/ogp.png を作り直す
+npm run promo        # 告知動画を作り直す（../video/ に出力、約1〜2分）
+npm run deploy       # Cloudflare Workers に公開（オーナーの依頼があったときだけ）
 ```
 
+- `npm run serve` は同じ Wi-Fi のスマホからも開ける（起動時にアドレスを表示）。`PORT=8081` でポート、`HOST=127.0.0.1` でこのマシンだけに変えられる。URL に `?debug` を付けると `window.__game` が使える。
+- `src/` を変えたら `npm run build`（または `serve` の再起動）で反映する。画面テストはルートの `index.html` を開く。
 - 技術構成：three.js 0.187 を esbuild で `index.html` に内蔵。外部の画像・音・フォントは使っていない（効果音は波形生成）。
 - ファイル構成：
   - `src/logic.js` — ルール層（追手の段階、カード・出場停止の判定、観客ペース、キーパー参加）。DOM に触らない。
@@ -87,10 +92,24 @@ npm run serve        # 手元で遊ぶ（http://localhost:8080/）
   - `src/cast.js` — 場面ごとの人物配置（オープニング、本編、捕獲）。
   - `src/world.js` / `src/viewer.js` — スタジアムとカメラ。
   - `src/sfx.js` — 効果音。`src/template.html` — 画面の枠と結果画面 DOM。
+  - `src/publish-head.html` — 公開用の `dist/` にだけ足す favicon・OGP のタグ（ルートの `index.html` は外部参照なしを保つ）。
+  - `public/` — `favicon.svg` と `ogp.png`（1200×630）。`dist/goal-escape/` 直下にコピーされる。
+  - `tools/` — ビルド（`build.js`）、手元のサーバー（`serve.js`）、OGP 画像の生成（`ogp/make-ogp.js`）、告知動画の撮影・台本・BGM（`promo/`）。
+  - `docs/` — 仕様（`DESIGN.md`）、検証結果（`REPORT.md`）、各バージョンの指示書（`PROMPT*.md`）。
+  - `wrangler.jsonc` — 公開設定（Worker 名 `goal-escape`）。`https://game.chozo.net/goal-escape/` だけを受け持つ。
   - `tests/` — ロジックテスト、画面テスト、人間寄りボット（`bot.js` / `balance.js`）。
   - `shots/` — 画面確認用スクリーンショット（`.gitignore` で除外）。
 
-## 検証状況（v3.5、詳細は REPORT.md）
+## 告知動画
+
+`npm run promo` で、縦型 1080×1920・約29秒の動画を `../video/goal-escape-promo.mp4` に書き出す（表紙は `-promo-cover.jpg`、一覧は `-promo-sheet.jpg`）。動画はリポジトリに含めない。
+
+- 台本は `tools/promo/scenario.js`、見た目は `tools/promo/promo.css`。乱数の種を固定しているので毎回同じ展開になる。
+- BGM はゲーム内の BGM。`tools/promo/make-bgm.mjs` が `src/sfx.js` の `Snd.music` をそのまま鳴らして書き出し、味方がキレる瞬間に長調から短調へ切り替わる（切り替え時刻は `bgm-cues.json`）。外部の音源は使っていない。
+- 逃げ方は `tests/bot.js` のボット。後半の場面を見せるため、ハグゲージに上限をかけて捕まらないようにしている。冒頭の約5秒は、カメラを主人公の正面へ回した撮影用の画角（ゲーム中には出ない）。
+- `PROMO_EVERY=15 npm run promo` … 確認用の一覧画像だけを撮る。`PROMO_ENCODE_ONLY=1 npm run promo` … 撮り直さずに音と書き出しだけやり直す。
+
+## 検証状況（v3.5、詳細は docs/REPORT.md）
 
 - ロジックテスト 24/24、画面テスト 17組すべて合格。
 - 難易度（人間寄りボット各500試合、v3.4 計測）：ふつう 30秒 51.6%／60秒 13.2%／120秒 0.0%、上手 30秒 81.4%／60秒 45.6%／120秒 0.2%。
@@ -107,7 +126,12 @@ npm run serve        # 手元で遊ぶ（http://localhost:8080/）
 - v3.3：観客の乱入ペースを「120秒で2名、以降10秒ごとに+1名、上限20名」に。
 - v3.4：60秒で相手キーパーも参加。15秒以上の捕獲シーンでハートを出さない。
 - v3.5：結果画面の一言実況を削除。
+- v3.5 以降（2026-12-31）：ゴール直後のセリフを「…え、全員来る？」から「決めたぞー！」に変更。本編開始時の「逃げろ！！」を削除。
 
 ## ライセンス
 
-MIT（同梱の three.js も MIT）。
+[MIT License](./LICENSE)（Copyright (c) 2026 chozo）です。改変・再配布・商用利用ができます。利用するときは、著作権表示とライセンス文を残してください。
+
+three.js（MIT License、Copyright 2010-2026 three.js authors）を `index.html` に内蔵しています。
+
+「ゴール決めたら、逃げまくれ！」「chozo」の名前やロゴを、作者が関わっているように見える形で使わないでください。

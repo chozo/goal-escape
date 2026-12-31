@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- ゴール決めたら、逃げまくれ！: 芝の上を右へ全力で逃げる青い選手 -->
+  <defs><clipPath id="t"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#t)">
+    <rect width="64" height="64" fill="#3aa757"/>
+    <path d="M0 0h16v64H0zM32 0h16v64H32z" fill="#2f8f46"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 22h11M3 33h9M6 44h8" stroke="#fff" stroke-width="4"/>
+      <path d="M31 40L25 50 14 53M33 40L44 44 43 56" stroke="#f3c39b" stroke-width="7"/>
+      <path d="M37 24L26 26 21 34M38 25L46 33 55 28" stroke="#f3c39b" stroke-width="6"/>
+      <path d="M38 25L32 39" stroke="#1746c8" stroke-width="14"/>
+    </g>
+    <circle cx="44" cy="12" r="8.500" fill="#f3c39b"/>
+    <path d="M35.500 13A8.500 8.500 0 0 1 51 7.500Q44 10 40 9.500 40 13 38 17 35.500 16 35.500 13z" fill="#17130f"/>
+  </g>
+</svg>
